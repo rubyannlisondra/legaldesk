@@ -1,0 +1,23 @@
+Hello {{ user.get_full_name|default:user.username }},
+
+Welcome to LegalDesk — the Litigation Department Case Management System.
+
+Your account has been created by the administrator. Below are your login credentials:
+
+  Username : {{ username }}
+  Password : {{ password }}
+  Role     : {{ role }}
+
+Please log in using the link below:
+{{ login_url }}
+
+IMPORTANT: For security purposes, please change your password immediately after your first login.
+You can do this by going to My Profile > Change Password.
+
+If you have any questions or issues accessing your account, please contact your system administrator.
+
+---
+This is an automated message from LegalDesk.
+Please do not reply to this email.
+EOF
+echo "Done"

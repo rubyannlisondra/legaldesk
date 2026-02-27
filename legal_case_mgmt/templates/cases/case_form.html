@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9">
+    <form method="post">
+      {% csrf_token %}
+      <div class="card mb-3">
+        <div class="card-header bg-white py-3">
+          <strong><i class="bi bi-folder-plus me-2 text-primary"></i>Case Information</strong>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-medium small">Case Number *</label>
+              {{ form.case_number }}
+              {% if form.case_number.errors %}<div class="text-danger small">{{ form.case_number.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-medium small">Title *</label>
+              {{ form.title }}
+              {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium small">Description</label>
+              {{ form.description }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-medium small">Case Type</label>
+              {{ form.case_type }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-medium small">Status</label>
+              {{ form.status }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-medium small">Priority</label>
+              {{ form.priority }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header bg-white py-3">
+          <strong><i class="bi bi-bank me-2 text-info"></i>Court Information</strong>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium small">Court Name</label>
+              {{ form.court_name }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-medium small">Court Case #</label>
+              {{ form.court_case_number }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-medium small">Date Filed</label>
+              {{ form.date_filed }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium small">Judge Name</label>
+              {{ form.judge_name }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header bg-white py-3">
+          <strong><i class="bi bi-people me-2 text-success"></i>Assignment</strong>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium small">Assigned Lawyer</label>
+              {{ form.assigned_lawyer }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium small">Team Members</label>
+              {{ form.team_members }}
+              <small class="text-muted">Hold Ctrl to select multiple</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header bg-white py-3">
+          <strong><i class="bi bi-journal-text me-2 text-secondary"></i>Notes</strong>
+        </div>
+        <div class="card-body">
+          {{ form.notes }}
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 justify-content-end">
+        <a href="{% if case %}{% url 'case_detail' case.pk %}{% else %}{% url 'case_list' %}{% endif %}"
+           class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-check-lg me-1"></i>Save Case
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

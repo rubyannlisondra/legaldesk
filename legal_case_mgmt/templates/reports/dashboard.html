@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<!-- Summary Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card text-center p-3">
+      <div class="h2 fw-bold text-primary mb-0">{{ total_cases }}</div>
+      <div class="small text-muted">Total Cases</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card text-center p-3">
+      <div class="h2 fw-bold text-success mb-0">{{ open_cases }}</div>
+      <div class="small text-muted">Active Cases</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card text-center p-3">
+      <div class="h2 fw-bold text-secondary mb-0">{{ closed_cases }}</div>
+      <div class="small text-muted">Closed Cases</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card text-center p-3">
+      <div class="h2 fw-bold text-danger mb-0">{{ overdue_deadlines }}</div>
+      <div class="small text-muted">Overdue Deadlines</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Cases by Status -->
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3">
+        <strong><i class="bi bi-pie-chart me-2 text-primary"></i>Cases by Status</strong>
+      </div>
+      <div class="card-body d-flex justify-content-center align-items-center">
+        <canvas id="statusChart" style="max-height:240px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cases by Priority -->
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3">
+        <strong><i class="bi bi-bar-chart me-2 text-warning"></i>Cases by Priority</strong>
+      </div>
+      <div class="card-body d-flex justify-content-center align-items-center">
+        <canvas id="priorityChart" style="max-height:240px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deadline Status -->
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3">
+        <strong><i class="bi bi-calendar2-week me-2 text-info"></i>Deadline Overview</strong>
+      </div>
+      <div class="card-body d-flex justify-content-center align-items-center">
+        <canvas id="deadlineChart" style="max-height:240px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cases by Type -->
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header bg-white py-3">
+        <strong><i class="bi bi-bar-chart-line me-2 text-success"></i>Cases by Type</strong>
+      </div>
+      <div class="card-body">
+        <canvas id="typeChart" style="max-height:260px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Lawyers -->
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header bg-white py-3">
+        <strong><i class="bi bi-trophy me-2 text-warning"></i>Cases by Lawyer</strong>
+      </div>
+      <div class="card-body p-0">
+        {% for item in by_lawyer %}
+        <div class="d-flex align-items-center gap-3 px-3 py-2 border-bottom">
+          <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold"
+               style="width:32px;height:32px;font-size:0.75rem;flex-shrink:0;">
+            {{ item.assigned_lawyer__first_name|first }}{{ item.assigned_lawyer__last_name|first }}
+          </div>
+          <div class="flex-grow-1">
+            <div class="small fw-medium">
+              {{ item.assigned_lawyer__first_name }} {{ item.assigned_lawyer__last_name }}
+            </div>
+          </div>
+          <span class="badge bg-primary rounded-pill">{{ item.count }}</span>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4 small">No data available.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  Chart.defaults.font.family = 'Inter, sans-serif';
+  Chart.defaults.font.size = 12;
+
+  const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#84cc16','#f97316'];
+
+  // Status Chart
+  const statusData = {{ by_status|safe }};
+  new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+      labels: statusData.map(d => d.status),
+      datasets: [{ data: statusData.map(d => d.count), backgroundColor: COLORS, borderWidth: 2 }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, cutout: '60%' }
+  });
+
+  // Priority Chart
+  const priorityData = {{ by_priority|safe }};
+  new Chart(document.getElementById('priorityChart'), {
+    type: 'doughnut',
+    data: {
+      labels: priorityData.map(d => d.priority),
+      datasets: [{ data: priorityData.map(d => d.count), backgroundColor: ['#10b981','#3b82f6','#f59e0b','#ef4444'], borderWidth: 2 }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, cutout: '60%' }
+  });
+
+  // Deadline Chart
+  new Chart(document.getElementById('deadlineChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Upcoming', 'Overdue'],
+      datasets: [{ data: [{{ upcoming_deadlines }}, {{ overdue_deadlines }}], backgroundColor: ['#3b82f6','#ef4444'], borderWidth: 2 }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, cutout: '60%' }
+  });
+
+  // Type Chart (horizontal bar)
+  const typeData = {{ by_type|safe }};
+  new Chart(document.getElementById('typeChart'), {
+    type: 'bar',
+    data: {
+      labels: typeData.map(d => d.case_type),
+      datasets: [{ label: 'Cases', data: typeData.map(d => d.count), backgroundColor: '#3b82f6', borderRadius: 6 }]
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true } }
+    }
+  });
+</script>
+{% endblock %}

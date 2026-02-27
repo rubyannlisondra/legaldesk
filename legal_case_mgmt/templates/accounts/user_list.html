@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Users{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+    <strong>System Users</strong>
+    <a href="{% url 'register_user' %}" class="btn btn-sm btn-primary"><i class="bi bi-person-plus me-1"></i>Add User</a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light"><tr>
+        <th class="ps-3">Name</th><th>Username</th><th>Role</th><th>Dept</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="ps-3 fw-medium">{{ u.get_full_name|default:"-" }}</td>
+          <td>{{ u.username }}</td>
+          <td><span class="badge bg-primary">{{ u.get_role_display }}</span></td>
+          <td class="text-muted small">{{ u.department|default:"-" }}</td>
+          <td>{% if u.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
